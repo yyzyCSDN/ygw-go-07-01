@@ -12,6 +12,12 @@ func NewWaitlist() *Waitlist { return &Waitlist{entries: make(map[string][]strin
 func (w *Waitlist) Join(section, userID string) bool {
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	// A zero-value Waitlist (used directly as a struct field without
+	// NewWaitlist) has a nil entries map; lazily initialize it so the first
+	// join behaves identically to an explicitly created queue.
+	if w.entries == nil {
+		w.entries = make(map[string][]string)
+	}
 	for _, current := range w.entries[section] {
 		if current == userID {
 			return false
