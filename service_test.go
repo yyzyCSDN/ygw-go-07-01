@@ -2,6 +2,7 @@ package seatclaim
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 )
@@ -55,5 +56,27 @@ func TestExpiredHoldReturnsSeatToLayout(t *testing.T) {
 	}
 	if current.State != SeatAvailable {
 		t.Fatalf("seat was not released: %+v", current)
+	}
+}
+
+func TestRejectedReleaseDoesNotWriteAuditEvent(t *testing.T) {
+	now := time.Unix(300, 0)
+	event := Event{ID: "show", StartsAt: now.Add(time.Hour)}
+	service := NewService(event, 0, func() time.Time { return now })
+	seat := Seat{ID: "A-5", EventID: event.ID, Section: "A", Row: "1", Number: 5}
+	if err := service.AddSeat(context.Background(), seat, 1000); err != nil {
+		t.Fatal(err)
+	}
+	hold, err := service.Hold(context.Background(), seat.ID, "user", time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hold.Token = "wrong"
+	if err := service.Release(context.Background(), hold); !errors.Is(err, ErrInvalidHold) {
+		t.Fatalf("expected invalid hold, got %v", err)
+	}
+	events := service.Audit(seat.ID)
+	if len(events) != 1 || events[0].Action != "hold" {
+		t.Fatalf("rejected release changed audit history: %+v", events)
 	}
 }

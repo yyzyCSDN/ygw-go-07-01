@@ -54,10 +54,10 @@ func (s *Service) Confirm(ctx context.Context, hold Hold) (Seat, error) {
 }
 
 func (s *Service) Release(ctx context.Context, hold Hold) error {
-	defer s.audit.Add(AuditEvent{SeatID: hold.SeatID, UserID: hold.UserID, Action: "release", At: s.now()})
 	if err := s.holder.Release(ctx, hold); err != nil {
 		return err
 	}
+	s.audit.Add(AuditEvent{SeatID: hold.SeatID, UserID: hold.UserID, Action: "release", At: s.now()})
 	return nil
 }
 
