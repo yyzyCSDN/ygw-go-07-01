@@ -1,0 +1,27 @@
+package seatclaim
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+func EncodeSeats(seats []Seat) ([]byte, error) {
+	data, err := json.MarshalIndent(seats, "", "  ")
+	if err != nil {
+		return nil, fmt.Errorf("encode seat snapshot: %w", err)
+	}
+	return data, nil
+}
+
+func DecodeSeats(data []byte) ([]Seat, error) {
+	var seats []Seat
+	if err := json.Unmarshal(data, &seats); err != nil {
+		return nil, fmt.Errorf("decode seat snapshot: %w", err)
+	}
+	for _, seat := range seats {
+		if err := ValidateSeat(seat); err != nil {
+			return nil, err
+		}
+	}
+	return seats, nil
+}
