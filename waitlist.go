@@ -12,6 +12,9 @@ func NewWaitlist() *Waitlist { return &Waitlist{entries: make(map[string][]strin
 func (w *Waitlist) Join(section, userID string) bool {
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	if w.entries == nil {
+		w.entries = make(map[string][]string)
+	}
 	for _, current := range w.entries[section] {
 		if current == userID {
 			return false
