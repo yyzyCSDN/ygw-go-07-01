@@ -20,7 +20,7 @@ func DecodeSeats(data []byte) ([]Seat, error) {
 	}
 	for _, seat := range seats {
 		if err := ValidateSeat(seat); err != nil {
-			return nil, fmt.Errorf("invalid seat in snapshot: %v", err)
+			return nil, fmt.Errorf("invalid seat in snapshot: %w", err)
 		}
 	}
 	return seats, nil
