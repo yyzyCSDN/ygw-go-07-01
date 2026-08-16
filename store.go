@@ -70,7 +70,7 @@ func (s *Store) List(ctx context.Context, eventID string) ([]Seat, error) {
 	seats := make([]Seat, 0)
 	for _, seat := range s.seats {
 		if seat.EventID == eventID {
-			seats = append(seats, seat)
+			seats = append(seats, seat.Clone())
 		}
 	}
 	sort.Slice(seats, func(i, j int) bool {
