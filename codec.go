@@ -18,9 +18,9 @@ func DecodeSeats(data []byte) ([]Seat, error) {
 	if err := json.Unmarshal(data, &seats); err != nil {
 		return nil, fmt.Errorf("decode seat snapshot: %w", err)
 	}
-	for _, seat := range seats {
+	for i, seat := range seats {
 		if err := ValidateSeat(seat); err != nil {
-			return nil, fmt.Errorf("invalid seat in snapshot: %v", err)
+			return nil, fmt.Errorf("invalid seat in snapshot at index %d: %w", i, err)
 		}
 	}
 	return seats, nil
